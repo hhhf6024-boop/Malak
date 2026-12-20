@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MALAK OS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-alabaster: #FBF8F6;
+      --bg-champagne: #F4ECE7;
+      --rosewood: #7C1D42;
+      --rosewood-light: #9D174D;
+      --champagne-gold: #B88B68;
+      --ink-dark: #1E1218;
+      --ink-muted: #664B57;
+      --glass-bg: rgba(255, 252, 250, 0.86);
+      --glass-border: rgba(184, 139, 104, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(235, 206, 218, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 88% 20%, rgba(230, 211, 194, 0.5) 0%, transparent 42%),
+        linear-gradient(180deg, #FBF8F6 0%, #F6EFEA 100%);
+      color: var(--ink-dark);
+      font-family: 'Plus Jakarta Sans', 'Tajawal', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', 'Tajawal', serif;
+    }
+
+    .font-arabic {
+      font-family: 'Tajawal', sans-serif;
+    }
+
+    .os-window {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 55px rgba(30, 18, 24, 0.06), 0 2px 12px rgba(124, 29, 66, 0.03);
+      border-radius: 24px;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .os-window:hover {
+      box-shadow: 0 24px 64px rgba(30, 18, 24, 0.09);
+    }
+
+    .os-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(184, 139, 104, 0.25);
+      border-radius: 18px;
+      transition: all 0.25s ease;
+    }
+
+    .os-card:hover {
+      border-color: rgba(124, 29, 66, 0.42);
+      transform: translateY(-2px);
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, #8E214B 0%, #631333 100%);
+      color: #FFFDFB;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 22px rgba(124, 29, 66, 0.22);
+    }
+
+    .btn-rose:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(124, 29, 66, 0.32);
+    }
+
+    .btn-pearl {
+      background: rgba(255, 253, 251, 0.95);
+      color: #631333;
+      border: 1px solid rgba(184, 139, 104, 0.4);
+      transition: all 0.22s ease;
+    }
+
+    .btn-pearl:hover {
+      background: #F9F1EC;
+      border-color: #8E214B;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes screenCrackShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+      40% { transform: translate(4px, -2px) rotate(0.6deg); }
+      60% { transform: translate(-3px, -2px) rotate(-0.4deg); }
+      80% { transform: translate(3px, 2px) rotate(0.4deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .shake-glitch {
+      animation: screenCrackShake 0.45s ease-in-out;
+    }
+
+    .crack-overlay {
+      background-image:
+        linear-gradient(115deg, transparent 48%, rgba(124, 29, 66, 0.42) 49.5%, transparent 51%),
+        linear-gradient(25deg, transparent 48%, rgba(184, 139, 104, 0.4) 49.5%, transparent 51%),
+        linear-gradient(72deg, transparent 49%, rgba(157, 23, 77, 0.35) 50%, transparent 51%);
+    }
+
+    .poem-word {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      display: inline-block;
+      margin-inline-end: 0.28em;
+    }
+
+    .poem-word.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .os-dock-item.active {
+      background: linear-gradient(135deg, #8E214B 0%, #631333 100%);
+      color: #FFFDFB;
+      box-shadow: 0 6px 16px rgba(124, 29, 66, 0.25);
+    }
+
+    .lang-tab-btn.active {
+      background: #7C1D42;
+      color: #FFFDFB;
+      border-color: #7C1D42;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F6EFEA; }
+    ::-webkit-scrollbar-thumb { background: #C79FA8; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8E214B; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#EBD2DC] selection:text-[#3A0C1E]">
+
+  <canvas id="ambientCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- BOOT / WELCOME OVERLAY -->
+  <div id="bootOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-gradient-to-br from-[#FBF8F6] via-[#F5E9EE] to-[#EFE3DB] transition-opacity duration-700">
+    <div class="max-w-xl w-full os-window p-8 sm:p-12 text-center relative overflow-hidden">
+      <div class="mx-auto mb-6 w-20 h-20 rounded-full bg-[#FBF4F6] border border-[#D8B8A6] flex items-center justify-center animate-float">
+        <svg viewBox="0 0 64 64" class="w-10 h-10 text-[#7C1D42]" fill="none" stroke="currentColor" stroke-width="1.6">
+          <circle cx="32" cy="32" r="20" stroke-dasharray="3 3" opacity="0.55" stroke="#B88B68"/>
+          <path d="M32 16l3.5 10.5L46 30l-10.5 3.5L32 44l-3.5-10.5L18 30l10.5-3.5z" fill="rgba(124,29,66,0.14)"/>
+        </svg>
+      </div>
+
+      <p class="text-xs uppercase tracking-[0.28em] text-[#9A6E50] font-semibold mb-3">MALAK OS // EDITION 06.02</p>
+      <h1 class="text-2xl sm:text-3xl font-bold font-serif-editorial text-[#1E1218] leading-relaxed mb-3">
+        A quiet corner of the internet built to say I'm sorry—and that I'm not ready for this story to end.
+      </h1>
+      <p class="text-xs sm:text-sm text-[#664B57] mb-8">
+        No excuses, no noise—just honest words, classic music, poetry, and a little calm for you.
+      </p>
+
+      <button id="bootEnterBtn" class="btn-rose px-7 py-3.5 rounded-full text-sm sm:text-base font-medium cursor-pointer inline-flex items-center gap-2.5">
+        <span>Enter Malak OS</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+
+      <div id="bootDetectionBox" class="hidden mt-7 p-5 rounded-2xl bg-white/95 border border-[#D8B8A6] text-center">
+        <p class="text-xs uppercase tracking-widest text-[#9A6E50] font-semibold mb-1.5">SYSTEM INITIALIZED</p>
+        <p class="text-sm sm:text-base font-bold text-[#631333] mb-3">
+          Irreplaceable presence detected: Malak. Sincerity level: 1000000%.
+        </p>
+        <div class="w-full h-2 bg-[#F4E6EC] rounded-full overflow-hidden">
+          <div id="bootProgressBar" class="h-full bg-gradient-to-r from-[#B88B68] to-[#7C1D42] w-0 transition-all duration-1000"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP OS MENU BAR -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-[#FFFDFB]/85 backdrop-blur-xl border-b border-[#E5D3C8]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#8E214B] to-[#56112C] flex items-center justify-center text-[#FFFDFB] shrink-0 shadow-sm">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+        </div>
+        <div class="flex items-center gap-2 truncate">
+          <span class="font-semibold text-sm tracking-wide text-[#1E1218] hidden sm:inline">MALAK OS</span>
+          <button id="secretNameBtn" title="Malak" class="px-2.5 py-1 rounded-full bg-[#FBF4F6] hover:bg-[#F3E2E9] border border-[#DFC7BA] text-xs font-bold text-[#7C1D42] cursor-pointer transition">
+            Malak
+          </button>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1 bg-[#F7F0EC] p-1 rounded-full border border-[#E5D3C8]">
+        <button data-app-filter="all" class="os-dock-item active px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition" data-i18n="nav_all">All Apps</button>
+        <button data-app-filter="app-vibe" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Vibe & Peace</button>
+        <button data-app-filter="app-music" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Classics & Poets</button>
+        <button data-app-filter="app-poetry" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Art & Letter</button>
+        <button data-app-filter="app-universe" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Universe</button>
+        <button data-app-filter="app-vault" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-[#4A2535] hover:bg-white/70 cursor-pointer transition">Notes & Games</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center bg-[#F7F0EC] rounded-full p-0.5 border border-[#E5D3C8] text-[11px] font-semibold">
+          <button data-lang="en" class="lang-btn px-2.5 py-1 rounded-full bg-white text-[#7C1D42] shadow-sm cursor-pointer">EN</button>
+          <button data-lang="fr" class="lang-btn px-2.5 py-1 rounded-full text-[#664B57] hover:text-[#1E1218] cursor-pointer">FR</button>
+        </div>
+
+        <div class="flex items-center gap-1 bg-[#F7F0EC] border border-[#E5D3C8] rounded-full px-2.5 py-1">
+          <button id="musicToggleBtn" class="text-[#7C1D42] hover:text-[#4A1026] cursor-pointer flex items-center gap-1 text-xs font-medium">
+            <i id="musicIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span id="musicTrackLabel" class="hidden sm:inline max-w-[130px] truncate">Chopin: Nocturne</span>
+          </button>
+          <button id="musicNextBtn" title="Next Classical Piece" class="text-[#9A6E50] hover:text-[#7C1D42] cursor-pointer p-0.5">
+            <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <span id="osClock" class="hidden md:inline text-xs font-medium text-[#664B57] tabular-nums">12:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE APP DOCK -->
+  <div class="lg:hidden fixed bottom-3 inset-x-3 z-40">
+    <div class="bg-[#FFFDFB]/95 backdrop-blur-xl border border-[#DFC7BA] rounded-2xl shadow-lg px-2 py-1.5 flex items-center justify-around gap-1 overflow-x-auto">
+      <button data-app-filter="all" class="os-dock-item active px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap cursor-pointer" data-i18n="nav_all">All</button>
+      <button data-app-filter="app-vibe" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Vibe</button>
+      <button data-app-filter="app-music" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Classics</button>
+      <button data-app-filter="app-poetry" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Letter</button>
+      <button data-app-filter="app-universe" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Universe</button>
+      <button data-app-filter="app-vault" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-[#4A2535] whitespace-nowrap cursor-pointer">Notes</button>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-28 space-y-10">
+
+    <!-- HERO + LIVE COUNTERS (Feb 6, 2010) -->
+    <section class="os-window p-6 sm:p-10 relative overflow-hidden">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FBF4F6] border border-[#DFC7BA] text-xs font-semibold text-[#7C1D42]">
+            <span class="w-2 h-2 rounded-full bg-[#8E214B] animate-pulse"></span>
+            <span>MALAK OS // BORN 06 FEBRUARY 2010</span>
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-bold font-serif-editorial text-[#1E1218] leading-tight" data-i18n="hero_title">
+            For Malak: An Honest Apology & A Place to Stay
+          </h2>
+          <p class="text-sm sm:text-base text-[#664B57] leading-relaxed max-w-2xl" data-i18n="hero_subtitle">
+            I know I disappeared more than I should have, and I hate that it ever felt careless. Built with calm piano music, classic American songs, poems about your beauty, and thirty ways to say I'm sorry.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button id="heroStartMusicBtn" class="btn-rose px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+              <i data-lucide="music" class="w-4 h-4"></i>
+              <span data-i18n="btn_play_piano">Play Classical Piano</span>
+            </button>
+            <a href="#app-vibe" class="btn-pearl px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+              <span data-i18n="btn_mood_reset">Peace & Apology</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-3.5">
+          <!-- Age Since Feb 6, 2010 -->
+          <div class="os-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#7C1D42]" data-i18n="age_label">Live Age (Since Feb 6, 2010)</span>
+              <i data-lucide="sparkles" class="w-4 h-4 text-[#B88B68]"></i>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2 text-center">
+              <div class="bg-[#F8F2EE] rounded-xl p-2"><div id="ageY" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#664B57]" data-i18n="unit_years">Years</div></div>
+              <div class="bg-[#F8F2EE] rounded-xl p-2"><div id="ageM" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#664B57]" data-i18n="unit_months">Months</div></div>
+              <div class="bg-[#F8F2EE] rounded-xl p-2"><div id="ageD" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#664B57]" data-i18n="unit_days">Days</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="ageH" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_hours">Hours</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="ageMin" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_mins">Mins</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="ageSec" class="text-lg font-bold text-[#1E1218] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_secs">Secs</div></div>
+            </div>
+          </div>
+
+          <!-- Next Birthday Countdown (Feb 6) -->
+          <div class="os-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#7C1D42]" data-i18n="bday_label">Birthday Countdown (Feb 6)</span>
+              <i data-lucide="calendar-heart" class="w-4 h-4 text-[#B88B68]"></i>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="bdayD" class="text-lg font-bold text-[#7C1D42] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_days">Days</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="bdayH" class="text-lg font-bold text-[#7C1D42] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_hours">Hours</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="bdayMin" class="text-lg font-bold text-[#7C1D42] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_mins">Mins</div></div>
+              <div class="bg-[#FBF4F6] rounded-xl p-2"><div id="bdaySec" class="text-lg font-bold text-[#7C1D42] tabular-nums">0</div><div class="text-[10px] text-[#7C1D42]" data-i18n="unit_secs">Secs</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 1: VIBE, PEACE & APOLOGY -->
+    <section id="app-vibe" class="app-section os-window p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="sun" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Vibe & Peace</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app1_sub">Let go of what hurt, peace offering, aura scan, and honest stats</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_01 // CALM</span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="os-card p-6 space-y-3">
+          <h4 class="font-bold text-[#1E1218]" data-i18n="worry_title">Leave Whatever Upset You Here</h4>
+          <p class="text-xs text-[#664B57]" data-i18n="worry_desc">If my silence or anything else bothered you, write it out and let it go here.</p>
+          <textarea id="worryInput" rows="2" placeholder="Write whatever is on your mind..." class="w-full p-3 rounded-xl border border-[#DFC7BA] bg-white text-xs focus:outline-none focus:border-[#7C1D42]"></textarea>
+          <div class="flex items-center gap-3">
+            <button id="releaseWorryBtn" class="btn-rose px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="worry_btn">Release & Reset</button>
+            <span id="worryFeedback" class="text-xs font-medium text-[#7C1D42] hidden">Heard and released. Thank you for still being here.</span>
+          </div>
+        </div>
+
+        <div class="os-card p-6 space-y-3">
+          <h4 class="font-bold text-[#1E1218]" data-i18n="truce_title">Official Apology & Truce</h4>
+          <p class="text-xs text-[#664B57]" data-i18n="truce_desc">I know I went missing a lot, even when it wasn't by choice. I truly appreciate having you in my life. Fresh start?</p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button id="truceYesBtn" class="btn-rose px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="truce_yes">Okay, fresh start</button>
+            <button id="truceMaybeBtn" class="btn-pearl px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="truce_no">I need a little more proof</button>
+          </div>
+          <div id="truceResult" class="hidden p-3 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-xs text-[#4A2535] leading-relaxed"></div>
+        </div>
+
+        <div id="beautyMeterCard" class="os-card p-6 relative overflow-hidden">
+          <div id="beautyCrackLayer" class="hidden crack-overlay absolute inset-0 pointer-events-none z-10"></div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-[#1E1218]" data-i18n="meter_title">Aura & Beauty Meter</h4>
+            <span id="beautyPercentLabel" class="font-mono text-sm font-bold text-[#7C1D42]">100%</span>
+          </div>
+          <div class="w-full h-3.5 bg-[#F4E6EC] rounded-full overflow-hidden mb-4">
+            <div id="beautyBar" class="h-full bg-gradient-to-r from-[#B88B68] via-[#9D174D] to-[#631333] w-full transition-all duration-300"></div>
+          </div>
+          <div id="beautyErrorBox" class="hidden mb-4 p-3 rounded-xl bg-[#2A0E1A] text-[#FBE8EE] font-mono text-xs border border-[#9D174D]">
+            ERROR: Beauty exceeds system capacity.
+          </div>
+          <button id="measureBeautyBtn" class="btn-rose px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="meter_btn">Scan Vibe</button>
+        </div>
+
+        <div class="os-card p-6">
+          <h4 class="font-bold text-[#1E1218] mb-2" data-i18n="quiz_title">Quick Check: Is This Really Malak?</h4>
+          <p class="text-xs text-[#664B57] mb-3" data-i18n="quiz_q">Pick the answer that sounds like you:</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+            <button class="quiz-malak-opt btn-pearl px-3.5 py-2.5 rounded-xl text-xs font-medium text-start cursor-pointer">Timeless beauty & quiet grace</button>
+            <button class="quiz-malak-opt btn-pearl px-3.5 py-2.5 rounded-xl text-xs font-medium text-start cursor-pointer">Unforgettable even after long silences</button>
+          </div>
+          <div id="malakQuizRes" class="hidden p-3 rounded-xl bg-[#FBF4F6] text-[#631333] text-xs font-bold border border-[#E5D3C8]">
+            Confirmed. Only Malak fits both answers.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-2">
+        <div class="os-card p-4 text-center">
+          <div class="text-2xl font-bold text-[#7C1D42] font-serif-editorial">∞%</div>
+          <div class="text-xs text-[#664B57] mt-1">Beauty Level</div>
+        </div>
+        <div class="os-card p-4 text-center">
+          <div class="text-xl font-bold text-[#7C1D42]">Years</div>
+          <div class="text-xs text-[#664B57] mt-1">How Long I've Known You</div>
+        </div>
+        <div class="os-card p-4 text-center">
+          <div class="text-xl font-bold text-[#631333]">Sincere</div>
+          <div class="text-xs text-[#664B57] mt-1">Every Apology Here</div>
+        </div>
+        <div class="os-card p-4 text-center">
+          <div class="text-2xl font-bold text-[#7C1D42] font-mono">0%</div>
+          <div class="text-xs text-[#664B57] mt-1">Chance of Replacing You</div>
+        </div>
+        <div class="os-card p-4 text-center col-span-2 sm:col-span-1">
+          <div class="text-lg font-bold text-[#9A6E50]">Never</div>
+          <div class="text-xs text-[#664B57] mt-1">Want This to End Here</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 2: CLASSIC AMERICAN SONGS & POEMS ABOUT HER BEAUTY -->
+    <section id="app-music" class="app-section os-window p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="disc-3" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Classics & Poets</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app2_sub">Classic American songs, classic poetry about your beauty, and today's mood picker</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_02 // ANTHOLOGY</span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <!-- Classic American Songs Box -->
+        <div id="americanSongsBox" class="os-card p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9A6E50]">CLASSIC AMERICAN SONGS</span>
+              <span class="text-[11px] text-[#7C1D42]" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="amSongLyric" class="font-serif-editorial text-xl italic text-[#1E1218] leading-relaxed mb-2">
+              "Fly me to the moon, let me play among the stars."
+            </p>
+          </div>
+          <div id="amSongArtist" class="text-xs font-semibold text-[#7C1D42] pt-2 border-t border-[#EFE3DB]">Frank Sinatra — Fly Me to the Moon</div>
+        </div>
+
+        <!-- Poems About Her Beauty From Poets Box -->
+        <div id="beautyPoetsBox" class="os-card p-6 cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#9A6E50]">POEMS ON BEAUTY // CLASSICS</span>
+              <span class="text-[11px] text-[#7C1D42]" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="poetQuote" class="font-serif-editorial text-xl italic text-[#1E1218] leading-relaxed mb-2">
+              "She walks in beauty, like the night / Of cloudless climes and starry skies."
+            </p>
+          </div>
+          <div id="poetAuthor" class="text-xs font-semibold text-[#7C1D42] pt-2 border-t border-[#EFE3DB]">Lord Byron</div>
+        </div>
+      </div>
+
+      <div class="os-card p-6 bg-gradient-to-br from-white to-[#FBF4F6]/60">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div>
+            <h4 class="font-bold text-[#1E1218]" data-i18n="picker_title">What Should We Do to Catch Up?</h4>
+            <p class="text-xs text-[#664B57]" data-i18n="picker_desc">Click to pick a chill way to pick up right where we left off</p>
+          </div>
+          <button id="pickActivityBtn" class="btn-rose px-5 py-2.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 cursor-pointer self-start">
+            <i data-lucide="shuffle" class="w-4 h-4"></i>
+            <span data-i18n="picker_btn">Pick Random Plan</span>
+          </button>
+        </div>
+        <div id="activityDisplay" class="p-4 rounded-2xl bg-white border border-[#DFC7BA] text-sm font-medium text-[#1E1218] min-h-[58px] flex items-center justify-between gap-3">
+          <span id="activityText">Click the button to pick a vibe for today...</span>
+          <span id="activityTag" class="text-[11px] px-2.5 py-1 rounded-full bg-[#FBF4F6] text-[#7C1D42] font-semibold shrink-0">TODAY</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 3: ART PRINTS & LONG ENGLISH LETTER -->
+    <section id="app-poetry" class="app-section os-window p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="feather" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Art & Letter</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app3_sub">Minimalist prints and an honest note about your beauty and our time</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_03 // GALLERY</span>
+      </div>
+
+      <div class="os-card p-6 bg-gradient-to-br from-white to-[#FBF4F6]/50">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#9A6E50]">ATELIER // MINIMALIST PRINTS</span>
+            <h4 class="font-bold text-[#1E1218] mt-0.5">Visual Notes for Malak</h4>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-art="0" class="art-tab-btn btn-rose px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">I. February Light</button>
+            <button data-art="1" class="art-tab-btn btn-pearl px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">II. Unfinished Chapter</button>
+            <button data-art="2" class="art-tab-btn btn-pearl px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">III. Quiet Return</button>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-12 gap-5 items-center">
+          <div id="artCanvasFrame" class="md:col-span-5 h-48 rounded-2xl bg-[#FAF7F5] border border-[#DFC7BA] flex items-center justify-center p-4"></div>
+          <div class="md:col-span-7 space-y-2">
+            <h5 id="artTitle" class="font-serif-editorial text-2xl font-bold text-[#1E1218]">I. February Light</h5>
+            <p id="artPoemEn" class="font-serif-editorial italic text-base text-[#5B3748] leading-relaxed">"Even after long silences, the best people still feel like the first warm light of February."</p>
+            <p id="artPoemFr" class="text-xs italic text-[#664B57]">« Même après de longs silences, les plus belles âmes restent comme la première lumière de février. »</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Long English Letter -->
+      <div class="os-card p-6 sm:p-10 bg-gradient-to-b from-white to-[#F9F1EC]/70 border border-[#DFC7BA] space-y-4">
+        <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-3">
+          <span class="text-xs font-bold uppercase tracking-[0.22em] text-[#9A6E50]">LETTER // FOR MALAK</span>
+          <span class="text-xs font-serif-editorial italic text-[#7C1D42]">Honest & Unfiltered</span>
+        </div>
+        <h4 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#1E1218]">
+          I'm Sorry for Disappearing—And Here Is Why I Value You
+        </h4>
+        <div class="font-serif-editorial text-base sm:text-lg text-[#3A222D] leading-[1.9] space-y-4">
+          <p>
+            I'm not going to dress it up or hide behind weak excuses: I disappeared more times than I ever should have. Life pulled me away, things got chaotic, and I let distance grow where it didn't belong. Still, I owe you a real apology—because someone as rare as you never deserves to wonder if they matter.
+          </p>
+          <p>
+            I've known you for a long time, and through all of it, your beauty—inside and out—has never stopped standing out. It isn't just the way you look, though honestly, you are breathtaking without even trying. It's the quiet poise you carry, the kindness in your voice, and the effortless way your presence makes everything else feel lighter.
+          </p>
+          <p>
+            I genuinely enjoy having you in my life. Whatever happened between my disappearing acts and our quiet stretches, I don't want our story to end here. If you're willing to give me the chance, I'd love to start fresh and show up properly this time.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 4: UNIVERSE, CINEMA & DUAL 30-LANGUAGE TRANSLATIONS -->
+    <section id="app-universe" class="app-section os-window p-6 sm:p-8 space-y-8">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Universe</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app4_sub">Interactive star map, cinema feature, and 30 languages × 2</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_04 // COSMOS</span>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden border border-[#DFC7BA] bg-[#160B12] text-white relative">
+        <canvas id="starMapCanvas" class="w-full h-80 sm:h-96 block cursor-pointer"></canvas>
+        <div class="p-5 sm:p-6 bg-gradient-to-t from-[#160B12] via-[#160B12]/90 to-transparent text-center space-y-2">
+          <div id="starTraitBox" class="inline-block px-4 py-1.5 rounded-full bg-[#B88B68]/20 border border-[#E6C7A8]/40 text-[#F3E2D4] text-xs font-semibold">
+            Click any glowing star in the night sky
+          </div>
+          <p class="font-serif-editorial text-lg sm:text-xl text-[#F7E8EE]">
+            "Some constellations aren't just bright—they remind you of the exact person you don't want to lose."
+          </p>
+        </div>
+      </div>
+
+      <div class="os-card p-6 sm:p-8 bg-gradient-to-br from-[#1E1218] to-[#56112C] text-white border-[#B88B68]/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-4 mb-5">
+          <div>
+            <span class="text-[11px] tracking-[0.3em] uppercase text-[#E6C7A8] font-semibold">OFFICIAL SELECTION // PREMIERE</span>
+            <h4 class="text-2xl sm:text-3xl font-bold font-serif-editorial tracking-wide text-white mt-1">THE MALAK EFFECT</h4>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#B88B68]/25 border border-[#E6C7A8]/40 text-xs font-semibold text-[#F7E8EE] self-start">10/10</span>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Starring</span><span class="font-bold">Malak</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Born</span><span class="font-bold">February 6, 2010</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Soundtrack</span><span class="font-bold">Sinatra, Nat King Cole & Chopin</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Genre</span><span class="font-bold">Classic, Honest, To Be Continued</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">History</span><span class="font-bold">Known for a long time</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-[#E6C7A8] text-xs block">Rating</span><span class="font-bold">10/10, worth fighting for</span></div>
+        </div>
+      </div>
+
+      <!-- Dual 30-Language Section: "I'm Sorry" AND "Most Beautiful Girl in the World" -->
+      <div class="space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-[#1E1218]" id="langSectionHeading">"I Am Sorry" in 30 Languages</h4>
+            <p class="text-xs text-[#664B57]">Switch between both sets of 30 languages below</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="tabSorryBtn" class="lang-tab-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#DFC7BA] cursor-pointer transition">I'm Sorry (30)</button>
+            <button id="tabBeautifulBtn" class="lang-tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold border border-[#DFC7BA] bg-white text-[#631333] cursor-pointer transition">Most Beautiful (30)</button>
+            <input id="langSearchInput" type="text" placeholder="Search language..." class="px-3.5 py-1.5 rounded-full border border-[#DFC7BA] bg-white text-xs w-44 focus:outline-none focus:border-[#7C1D42]" />
+          </div>
+        </div>
+        <div id="thirtyLangGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[400px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- APP 5: NOTES, ENVELOPES & MINI-GAMES -->
+    <section id="app-vault" class="app-section os-window p-6 sm:p-8 space-y-8">
+      <div class="flex items-center justify-between border-b border-[#EFE3DB] pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-[#7C1D42] flex items-center justify-center">
+            <i data-lucide="mail-open" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#1E1218]">Notes & Games</h3>
+            <p class="text-xs text-[#664B57]" data-i18n="app5_sub">Your personal Arabic message, envelopes, forbidden button, and mini-games</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-[#9A6E50]">APP_05 // VAULT</span>
+      </div>
+
+      <!-- Personal Arabic Message Card -->
+      <div class="os-card p-6 sm:p-8 border-2 border-[#C79FA8] bg-gradient-to-br from-white to-[#FBF4F6] text-center space-y-3">
+        <span class="text-[10px] tracking-[0.28em] uppercase text-[#9A6E50] font-bold">A PERSONAL NOTE</span>
+        <p class="font-arabic text-lg sm:text-2xl font-bold text-[#631333] leading-relaxed" dir="rtl">
+          انا عارف اني اختفيت كتير بس دا غصب عني والله انا حابب وجودك أنا عارفك من زمان و مش عايزها تنتهي هنا
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-5">
+        <div class="os-card p-6 flex flex-col justify-between">
+          <div>
+            <h4 class="font-bold text-[#1E1218] mb-2">Honest Envelopes</h4>
+            <p class="text-xs text-[#664B57] mb-4">Open an envelope whenever you want a reminder:</p>
+            <div id="envelopePaper" class="p-4 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-xs sm:text-sm font-medium text-[#1E1218] min-h-[84px] flex items-center justify-center text-center leading-relaxed mb-4">
+              Click below to open an envelope...
+            </div>
+          </div>
+          <button id="openEnvelopeBtn" class="btn-rose px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer w-full">Open New Envelope</button>
+        </div>
+
+        <div class="os-card p-6 border border-[#DFC7BA] flex flex-col justify-between text-center">
+          <div>
+            <div class="text-[10px] tracking-[0.25em] uppercase text-[#9A6E50] font-bold mb-2">OFFICIAL RECOGNITION</div>
+            <h4 class="font-serif-editorial text-xl font-bold text-[#1E1218] mb-2">Certified Unforgettable</h4>
+            <p class="text-xs text-[#664B57] leading-relaxed">
+              Malak is officially certified as the most beautiful girl in the world—and someone whose presence is genuinely worth keeping.
+            </p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-[#EFE3DB] flex items-center justify-between text-[11px] text-[#7C1D42]">
+            <span>Born 06.02.2010</span>
+            <span class="px-2 py-0.5 rounded-full bg-[#FBF4F6] font-bold">VERIFIED</span>
+          </div>
+        </div>
+
+        <div class="os-card p-6 flex flex-col justify-between text-center">
+          <div>
+            <h4 class="font-bold text-[#1E1218] mb-2">Do Not Press</h4>
+            <p class="text-xs text-[#664B57] mb-4">System rule: strictly off-limits.</p>
+          </div>
+          <div class="space-y-3">
+            <button id="forbiddenBtn" class="w-full py-3 rounded-xl bg-[#56112C] hover:bg-[#7C1D42] text-white text-xs font-bold tracking-wide cursor-pointer transition shadow-md">
+              Forbidden Button
+            </button>
+            <div id="forbiddenMsg" class="hidden p-3 rounded-xl bg-[#FBF4F6] text-[#631333] text-xs font-semibold border border-[#E5D3C8]">
+              I said don't press it — but since I owe you a million apologies, you get a free pass.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="os-card p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h5 class="font-bold text-[#1E1218] text-sm">Catch the Stars</h5>
+              <p class="text-[11px] text-[#664B57]">Tap floating stars to clear your head</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-bold text-[#7C1D42]">Score: <span id="heartScore" class="font-mono">0</span></span>
+              <button id="startHeartsGameBtn" class="btn-rose px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Start</button>
+            </div>
+          </div>
+          <canvas id="heartsGameCanvas" class="w-full h-52 rounded-xl bg-gradient-to-b from-[#FBF4F6] to-white border border-[#DFC7BA] cursor-crosshair block"></canvas>
+        </div>
+
+        <div class="space-y-5">
+          <div class="os-card p-5">
+            <h5 class="font-bold text-[#1E1218] text-sm mb-1">Choose a Box</h5>
+            <p class="text-[11px] text-[#664B57] mb-3">Open all 3 boxes:</p>
+            <div class="grid grid-cols-3 gap-2.5 mb-3">
+              <button data-gift="0" class="gift-box-btn btn-pearl py-4 rounded-xl text-xs font-bold cursor-pointer">Box 1</button>
+              <button data-gift="1" class="gift-box-btn btn-pearl py-4 rounded-xl text-xs font-bold cursor-pointer">Box 2</button>
+              <button data-gift="2" class="gift-box-btn btn-pearl py-4 rounded-xl text-xs font-bold cursor-pointer">Box 3</button>
+            </div>
+            <div id="giftMessageBox" class="p-3 rounded-xl bg-[#FBF4F6] border border-[#E5D3C8] text-xs font-medium text-[#1E1218] min-h-[44px] flex items-center">
+              Select any box to open...
+            </div>
+          </div>
+
+          <div class="os-card p-5">
+            <h5 class="font-bold text-[#1E1218] text-sm mb-1">Who Is the Most Beautiful?</h5>
+            <p class="text-[11px] text-[#664B57] mb-3">Pick the only true answer:</p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+              <button data-beauty-choice="moon" class="beauty-guess-btn btn-pearl py-2 rounded-xl text-xs font-semibold cursor-pointer">The Moon</button>
+              <button data-beauty-choice="stars" class="beauty-guess-btn btn-pearl py-2 rounded-xl text-xs font-semibold cursor-pointer">The Stars</button>
+              <button data-beauty-choice="roses" class="beauty-guess-btn btn-pearl py-2 rounded-xl text-xs font-semibold cursor-pointer">Roses</button>
+              <button data-beauty-choice="malak" class="beauty-guess-btn btn-rose py-2 rounded-xl text-xs font-semibold cursor-pointer">Malak</button>
+            </div>
+            <div id="beautyGuessResult" class="text-xs font-semibold text-[#7C1D42] min-h-[20px]"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINALE -->
+    <section class="os-window p-6 sm:p-10 text-center space-y-5">
+      <h3 class="text-xl sm:text-2xl font-bold text-[#1E1218]">One last thing before you go...</h3>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button id="lastSurpriseBtn" class="btn-rose px-8 py-3.5 rounded-full text-sm sm:text-base font-bold cursor-pointer inline-flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Open Final Surprise</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: SECRET 7-CLICK MESSAGE -->
+  <div id="secret7Modal" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="os-window max-w-md w-full p-7 text-center space-y-4 bg-white">
+      <div class="text-xs uppercase tracking-widest text-[#9A6E50] font-bold">SECRET UNLOCKED // 7X</div>
+      <h4 class="text-xl font-bold text-[#1E1218]">A Secret Note for Malak</h4>
+      <p class="text-sm text-[#664B57] leading-relaxed">
+        You've been in my thoughts even during the quiet times. I really am sorry—and I'm hoping this isn't the end of us talking.
+      </p>
+      <button id="closeSecret7Btn" class="btn-rose px-6 py-2 rounded-full text-xs font-semibold cursor-pointer">Close</button>
+    </div>
+  </div>
+
+  <!-- MODAL: 30-SECOND IDLE ROSE -->
+  <div id="idleRoseModal" class="hidden fixed bottom-20 right-5 z-50 max-w-xs os-window p-4 bg-white/95 border-[#DFC7BA] shadow-xl">
+    <div class="flex items-center gap-3">
+      <svg viewBox="0 0 48 48" class="w-10 h-10 text-[#7C1D42] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M24 22c-5 0-8-4-8-8 0-3 2-6 8-8 6 2 8 5 8 8 0 4-3 8-8 8z" fill="rgba(124,29,66,0.16)"/>
+        <path d="M24 22v18M24 32c-4 0-7-2-8-5M24 35c4 0 7-2 8-5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <p class="text-xs font-bold text-[#1E1218]">Still here? Here is a peace offering rose.</p>
+        <button id="closeIdleRoseBtn" class="text-[11px] text-[#7C1D42] underline mt-1 cursor-pointer">Thank you</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FINAL SURPRISE -->
+  <div id="lastSurpriseModal" class="hidden fixed inset-0 z-50 bg-[#160B12]/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-2xl w-full bg-[#FBF8F6] rounded-3xl p-6 sm:p-10 border border-[#DFC7BA] shadow-2xl my-8 space-y-5 text-center">
+      <div class="flex items-center justify-between">
+        <span class="text-xs uppercase tracking-widest text-[#9A6E50] font-bold">FINAL SURPRISE // FOR MALAK</span>
+        <button id="closeLastSurpriseBtn" class="text-[#7C1D42] hover:text-[#1E1218] cursor-pointer p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="gradualPoemContainer" class="font-arabic text-sm sm:text-base text-[#1E1218] leading-[2.1] text-right max-h-[55vh] overflow-y-auto px-2" dir="rtl"></div>
+      <p class="font-arabic text-sm text-[#7C1D42] font-bold pt-3 border-t border-[#E5D3C8]" dir="rtl">
+        انا عارف اني اختفيت كتير بس دا غصب عني والله انا حابب وجودك أنا عارفك من زمان و مش عايزها تنتهي هنا
+      </p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // 1. Ambient Canvas
+      const ambCanvas = document.getElementById('ambientCanvas');
+      const ambCtx = ambCanvas.getContext('2d');
+      let petals = [];
+      function resizeAmbient() {
+        ambCanvas.width = window.innerWidth;
+        ambCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeAmbient);
+      resizeAmbient();
+
+      for (let i = 0; i < 34; i++) {
+        petals.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 2 + Math.random() * 3.5,
+          vx: -0.35 + Math.random() * 0.7,
+          vy: 0.35 + Math.random() * 0.8,
+          alpha: 0.18 + Math.random() * 0.32,
+          isGold: Math.random() > 0.5
+        });
+      }
+      function animateAmbient() {
+        ambCtx.clearRect(0, 0, ambCanvas.width, ambCanvas.height);
+        petals.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y > ambCanvas.height) { p.y = -10; p.x = Math.random() * ambCanvas.width; }
+          if (p.x > ambCanvas.width) p.x = 0;
+          if (p.x < 0) p.x = ambCanvas.width;
+          ambCtx.beginPath();
+          ambCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ambCtx.fillStyle = p.isGold ? `rgba(184, 139, 104, ${p.alpha})` : `rgba(142, 33, 75, ${p.alpha * 0.75})`;
+          ambCtx.fill();
+        });
+        requestAnimationFrame(animateAmbient);
+      }
+      animateAmbient();
+
+      // 2. Boot Screen
+      const bootOverlay = document.getElementById('bootOverlay');
+      const bootEnterBtn = document.getElementById('bootEnterBtn');
+      const bootDetectionBox = document.getElementById('bootDetectionBox');
+      const bootProgressBar = document.getElementById('bootProgressBar');
+
+      bootEnterBtn.addEventListener('click', () => {
+        bootEnterBtn.disabled = true;
+        bootDetectionBox.classList.remove('hidden');
+        setTimeout(() => { bootProgressBar.style.width = '100%'; }, 60);
+        if (window.confetti) {
+          confetti({ particleCount: 65, spread: 60, origin: { y: 0.6 }, colors: ['#8E214B', '#B88B68', '#FFFFFF', '#EBD2DC'] });
+        }
+        setTimeout(() => {
+          bootOverlay.style.opacity = '0';
+          setTimeout(() => bootOverlay.classList.add('hidden'), 650);
+        }, 1600);
+      });
+
+      // 3. Polyphonic Classical Piano Engine
+      const classicalPieces = [
+        {
+          name: 'Chopin: Nocturne Op. 9 No. 2',
+          events: [
+            [['Bb4'], ['Eb2', 'G3', 'Bb3', 'Eb4'], 0.9, 0.55],
+            [['G5'], ['Eb3', 'Bb3', 'Eb4'], 1.4, 0.72],
+            [['F5'], ['Bb2', 'D3', 'Ab3'], 0.45, 0.58],
+            [['G5'], ['Eb3', 'Bb3'], 0.45, 0.62],
+            [['F5'], ['D3', 'Ab3'], 0.45, 0.56],
+            [['Eb5'], ['Eb2', 'G3', 'Bb3', 'Eb4'], 0.95, 0.65],
+            [['Bb4'], ['Eb3', 'G3', 'Bb3'], 0.5, 0.52],
+            [['C5'], ['C3', 'G3', 'Eb4'], 0.85, 0.60],
+            [['Eb5'], ['Ab2', 'Eb3', 'Ab3', 'C4'], 0.9, 0.64],
+            [['C5'], ['F2', 'C3', 'Ab3'], 1.35, 0.58],
+            [['Bb4'], ['Bb2', 'F3', 'Ab3', 'D4'], 0.9, 0.54],
+            [['Ab5'], ['Eb2', 'Bb2', 'G3', 'Eb4'], 1.35, 0.74],
+            [['G5'], ['Eb3', 'Bb3'], 0.45, 0.62],
+            [['F5'], ['Bb2', 'F3', 'Ab3'], 0.45, 0.58],
+            [['G5'], ['Eb3', 'Bb3'], 0.85, 0.66],
+            [['Eb5'], ['Eb2', 'G3', 'Bb3', 'Eb4'], 1.5, 0.60]
+          ]
+        },
+        {
+          name: 'Beethoven: Moonlight Sonata',
+          events: [
+            [[], ['C#2', 'G#2', 'C#3'], 0.55, 0.42],
+            [['G#3'], ['C#3', 'E3'], 0.55, 0.46],
+            [['C#4'], ['E3'], 0.55, 0.48],
+            [['G#3'], ['C#3'], 0.55, 0.44],
+            [['C#4'], ['E3'], 0.55, 0.48],
+            [['E4'], ['G#2', 'C#3'], 0.55, 0.50],
+            [['G#4'], ['B2', 'G#3', 'D#4'], 1.1, 0.62],
+            [['G#4'], ['B2', 'F#3', 'D#4'], 0.6, 0.58],
+            [['G#4'], ['A2', 'E3', 'C#4'], 1.1, 0.60],
+            [['A4'], ['F#2', 'C#3', 'A3'], 0.9, 0.64],
+            [['G#4'], ['G#2', 'C#3', 'E3'], 1.2, 0.58],
+            [['F#4'], ['G#2', 'B#2', 'D#3'], 1.1, 0.54],
+            [['E4'], ['C#2', 'G#2', 'C#3'], 1.5, 0.56]
+          ]
+        },
+        {
+          name: 'Debussy: Clair de Lune',
+          events: [
+            [['F5', 'Ab5'], ['Db3', 'Ab3'], 1.2, 0.56],
+            [['Db5', 'F5'], ['F3', 'Ab3'], 1.0, 0.52],
+            [['Eb5', 'Gb5'], ['Gb3', 'Bb3'], 0.9, 0.58],
+            [['Db5', 'F5'], ['F3', 'Ab3'], 0.9, 0.50],
+            [['C5', 'Eb5'], ['Ab2', 'Eb3', 'Ab3'], 1.1, 0.54],
+            [['Db5', 'F5'], ['Bb2', 'F3', 'Bb3'], 1.0, 0.58],
+            [['C5', 'Eb5'], ['Ab2', 'Eb3'], 0.85, 0.50],
+            [['Bb4', 'Db5'], ['Gb2', 'Db3', 'Gb3'], 1.4, 0.52]
+          ]
+        }
+      ];
+
+      let currentTrackIdx = 0;
+      let isPlaying = false;
+      let rhSynth = null;
+      let lhSynth = null;
+      let seqTimer = null;
+      let noteStep = 0;
+
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const musicNextBtn = document.getElementById('musicNextBtn');
+      const musicTrackLabel = document.getElementById('musicTrackLabel');
+      const heroStartMusicBtn = document.getElementById('heroStartMusicBtn');
+
+      function initAudio() {
+        if (!rhSynth && window.Tone) {
+          const reverb = new Tone.Reverb({ decay: 4.2, wet: 0.42 }).toDestination();
+          const lowpass = new Tone.Filter(1450, 'lowpass').connect(reverb);
+          rhSynth = new Tone.PolySynth(Tone.AMSynth, {
+            harmonicity: 2,
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.015, decay: 0.9, sustain: 0.22, release: 1.8 },
+            modulation: { type: 'triangle' },
+            modulationEnvelope: { attack: 0.01, decay: 0.4, sustain: 0.1, release: 0.8 }
+          }).connect(lowpass);
+          rhSynth.volume.value = -9;
+
+          lhSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.025, decay: 1.1, sustain: 0.28, release: 2.0 }
+          }).connect(lowpass);
+          lhSynth.volume.value = -13;
+        }
+      }
+
+      function playStep() {
+        if (!isPlaying || !rhSynth) return;
+        const piece = classicalPieces[currentTrackIdx];
+        const [rh, lh, durSec, vel] = piece.events[noteStep % piece.events.length];
+        const now = Tone.now();
+        if (rh.length) rhSynth.triggerAttackRelease(rh, durSec * 1.1, now, vel);
+        if (lh.length) lhSynth.triggerAttackRelease(lh, durSec * 1.25, now, vel * 0.72);
+        noteStep++;
+        seqTimer = setTimeout(playStep, durSec * 1000);
+      }
+
+      async function startMusic() {
+        if (window.Tone) await Tone.start();
+        initAudio();
+        isPlaying = true;
+        musicTrackLabel.textContent = classicalPieces[currentTrackIdx].name;
+        document.getElementById('musicIcon').setAttribute('data-lucide', 'pause');
+        if (window.lucide) lucide.createIcons();
+        clearTimeout(seqTimer);
+        playStep();
+      }
+
+      function stopMusic() {
+        isPlaying = false;
+        clearTimeout(seqTimer);
+        document.getElementById('musicIcon').setAttribute('data-lucide', 'play');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      musicToggleBtn.addEventListener('click', () => isPlaying ? stopMusic() : startMusic());
+      heroStartMusicBtn.addEventListener('click', () => startMusic());
+      musicNextBtn.addEventListener('click', () => {
+        currentTrackIdx = (currentTrackIdx + 1) % classicalPieces.length;
+        noteStep = 0;
+        musicTrackLabel.textContent = classicalPieces[currentTrackIdx].name;
+        if (isPlaying) { clearTimeout(seqTimer); playStep(); }
+      });
+
+      // 4. Timers: Birthday February 6, 2010
+      function updateTimers() {
+        const now = new Date();
+        document.getElementById('osClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        // Month 1 = February (0-indexed), Day 6, Year 2010
+        const birth = new Date(2010, 1, 6, 0, 0, 0);
+        let years = now.getFullYear() - birth.getFullYear();
+        let months = now.getMonth() - birth.getMonth();
+        let days = now.getDate() - birth.getDate();
+        if (days < 0) {
+          months--;
+          const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+          days += prevMonth.getDate();
+        }
+        if (months < 0) { years--; months += 12; }
+        document.getElementById('ageY').textContent = years;
+        document.getElementById('ageM').textContent = months;
+        document.getElementById('ageD').textContent = days;
+        document.getElementById('ageH').textContent = now.getHours();
+        document.getElementById('ageMin').textContent = now.getMinutes();
+        document.getElementById('ageSec').textContent = now.getSeconds();
+
+        let nextBday = new Date(now.getFullYear(), 1, 6, 0, 0, 0);
+        if (now >= nextBday) nextBday = new Date(now.getFullYear() + 1, 1, 6, 0, 0, 0);
+        const diff = nextBday - now;
+        document.getElementById('bdayD').textContent = Math.floor(diff / 86400000);
+        document.getElementById('bdayH').textContent = Math.floor((diff % 86400000) / 3600000);
+        document.getElementById('bdayMin').textContent = Math.floor((diff % 3600000) / 60000);
+        document.getElementById('bdaySec').textContent = Math.floor((diff % 60000) / 1000);
+      }
+      setInterval(updateTimers, 1000);
+      updateTimers();
+
+      // 5. App Filter & EN / FR Switcher
+      const dockBtns = document.querySelectorAll('.os-dock-item');
+      const appSections = document.querySelectorAll('.app-section');
+      dockBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-app-filter');
+          dockBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-app-filter') === target));
+          appSections.forEach(sec => {
+            if (target === 'all' || sec.id === target) sec.classList.remove('hidden');
+            else sec.classList.add('hidden');
+          });
+          if (target !== 'all') document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      const i18nDict = {
+        en: {
+          nav_all: 'All Apps',
+          hero_title: 'For Malak: An Honest Apology & A Place to Stay',
+          hero_subtitle: 'I know I disappeared more than I should have, and I hate that it ever felt careless. Built with calm piano music, classic American songs, poems about your beauty, and thirty ways to say I\'m sorry.',
+          btn_play_piano: 'Play Classical Piano', btn_mood_reset: 'Peace & Apology',
+          age_label: 'Live Age (Since Feb 6, 2010)', bday_label: 'Birthday Countdown (Feb 6)',
+          unit_years: 'Years', unit_months: 'Months', unit_days: 'Days', unit_hours: 'Hours', unit_mins: 'Mins', unit_secs: 'Secs',
+          app1_sub: 'Let go of what hurt, peace offering, aura scan, and honest stats',
+          worry_title: 'Leave Whatever Upset You Here', worry_desc: 'If my silence or anything else bothered you, write it out and let it go here.', worry_btn: 'Release & Reset',
+          truce_title: 'Official Apology & Truce', truce_desc: 'I know I went missing a lot, even when it wasn\'t by choice. I truly appreciate having you in my life. Fresh start?', truce_yes: 'Okay, fresh start', truce_no: 'I need a little more proof',
+          meter_title: 'Aura & Beauty Meter', meter_btn: 'Scan Vibe',
+          quiz_title: 'Quick Check: Is This Really Malak?', quiz_q: 'Pick the answer that sounds like you:',
+          app2_sub: 'Classic American songs, classic poetry about your beauty, and today\'s mood picker',
+          click_next: 'Click for next',
+          picker_title: 'What Should We Do to Catch Up?', picker_desc: 'Click to pick a chill way to pick up right where we left off', picker_btn: 'Pick Random Plan',
+          app3_sub: 'Minimalist prints and an honest note about your beauty and our time',
+          app4_sub: 'Interactive star map, cinema feature, and 30 languages × 2',
+          app5_sub: 'Your personal Arabic message, envelopes, forbidden button, and mini-games'
+        },
+        fr: {
+          nav_all: 'Tout',
+          hero_title: 'Pour Malak : Des Excuses Sincères & Un Nouveau Départ',
+          hero_subtitle: 'Je sais que j\'ai disparu plus souvent que je n\'aurais dû. Voici du piano calme, des classiques américains, des poèmes sur ta beauté et trente façons de te dire pardon.',
+          btn_play_piano: 'Écouter le Piano', btn_mood_reset: 'Paix & Excuses',
+          age_label: 'Âge en Direct (Depuis le 6 Fév 2010)', bday_label: 'Compte à Rebours (6 Fév)',
+          unit_years: 'Ans', unit_months: 'Mois', unit_days: 'Jours', unit_hours: 'Heures', unit_mins: 'Min', unit_secs: 'Sec',
+          app1_sub: 'Lâcher prise, trêve sincère et statistiques',
+          worry_title: 'Dépose Ici Ce Qui T\'a Blessée', worry_desc: 'Si mon silence ou autre chose t\'a contrariée, écris-le ci-dessous et laisse-le partir.', worry_btn: 'Relâcher',
+          truce_title: 'Excuses Officielles & Trêve', truce_desc: 'Je sais que j\'ai souvent disparu sans le vouloir. J\'apprécie vraiment ta présence. On repart à zéro ?', truce_yes: 'D\'accord, nouveau départ', truce_no: 'Encore un peu de preuves',
+          meter_title: 'Mesure d\'Aura & Beauté', meter_btn: 'Analyser',
+          quiz_title: 'Vérification : Est-ce Vraiment Malak ?', quiz_q: 'Choisis ce qui te ressemble :',
+          app2_sub: 'Classiques américains, poèmes sur ta beauté et idées du jour',
+          click_next: 'Suivant',
+          picker_title: 'Que Faisons-Nous Pour Nous Rattraper ?', picker_desc: 'Clique pour choisir une idée détendue', picker_btn: 'Choisir au Hasard',
+          app3_sub: 'Gravures minimalistes et une lettre honnête sur ta beauté',
+          app4_sub: 'Carte des étoiles, cinéma et 30 langues × 2',
+          app5_sub: 'Ton message personnel, enveloppes et mini-jeux'
+        }
+      };
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lang = btn.getAttribute('data-lang');
+          const pack = i18nDict[lang];
+          if (!pack) return;
+          document.documentElement.lang = lang;
+          document.querySelectorAll('.lang-btn').forEach(b => {
+            b.classList.toggle('bg-white', b === btn);
+            b.classList.toggle('text-[#7C1D42]', b === btn);
+            b.classList.toggle('shadow-sm', b === btn);
+          });
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (pack[key]) el.textContent = pack[key];
+          });
+        });
+      });
+
+      // 6. App 1 Controls
+      document.getElementById('releaseWorryBtn').addEventListener('click', () => {
+        document.getElementById('worryInput').value = '';
+        document.getElementById('worryFeedback').classList.remove('hidden');
+        if (window.confetti) confetti({ particleCount: 30, spread: 45, origin: { y: 0.7 }, colors: ['#B88B68', '#FFFFFF'] });
+      });
+
+      document.getElementById('truceYesBtn').addEventListener('click', () => {
+        const box = document.getElementById('truceResult');
+        box.textContent = 'Thank you, Malak. I really mean it when I say I\'ll show up properly this time.';
+        box.classList.remove('hidden');
+      });
+      document.getElementById('truceMaybeBtn').addEventListener('click', () => {
+        const box = document.getElementById('truceResult');
+        box.textContent = 'Completely fair. Words are easy—I\'ll prove it by actually staying present.';
+        box.classList.remove('hidden');
+      });
+
+      document.getElementById('measureBeautyBtn').addEventListener('click', () => {
+        const card = document.getElementById('beautyMeterCard');
+        const label = document.getElementById('beautyPercentLabel');
+        const err = document.getElementById('beautyErrorBox');
+        const crack = document.getElementById('beautyCrackLayer');
+        err.classList.add('hidden');
+        crack.classList.add('hidden');
+        let pct = 100;
+        const timer = setInterval(() => {
+          pct += 45;
+          label.textContent = pct + '%';
+          if (pct >= 460) {
+            clearInterval(timer);
+            label.textContent = 'OVERFLOW';
+            card.classList.add('shake-glitch');
+            crack.classList.remove('hidden');
+            err.classList.remove('hidden');
+            setTimeout(() => card.classList.remove('shake-glitch'), 500);
+          }
+        }, 90);
+      });
+
+      document.querySelectorAll('.quiz-malak-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('malakQuizRes').classList.remove('hidden');
+        });
+      });
+
+      // 7. App 2: Classic American Songs & Poems on Beauty
+      const amSongs = [
+        { l: '"Fly me to the moon, let me play among the stars."', a: 'Frank Sinatra — Fly Me to the Moon' },
+        { l: '"Wise men say only fools rush in, but I can\'t help falling in love with you."', a: 'Elvis Presley — Can\'t Help Falling in Love' },
+        { l: '"L is for the way you look at me, O is for the only one I see."', a: 'Nat King Cole — L-O-V-E' },
+        { l: '"At last, my love has come along, my lonely days are over."', a: 'Etta James — At Last' },
+        { l: '"Hold me close and hold me fast, the magic spell you cast, this is la vie en rose."', a: 'Louis Armstrong — La Vie En Rose' },
+        { l: '"The way you wear your hat, the way you sip your tea—no, no, they can\'t take that away from me."', a: 'Billie Holiday — They Can\'t Take That Away from Me' },
+        { l: '"Unforgettable, that\'s what you are."', a: 'Nat King Cole — Unforgettable' },
+        { l: '"It had to be you, wonderful you."', a: 'Frank Sinatra — It Had to Be You' }
+      ];
+      let amI = 0;
+      document.getElementById('americanSongsBox').addEventListener('click', () => {
+        amI = (amI + 1) % amSongs.length;
+        document.getElementById('amSongLyric').textContent = amSongs[amI].l;
+        document.getElementById('amSongArtist').textContent = amSongs[amI].a;
+      });
+
+      const beautyPoets = [
+        { q: '"She walks in beauty, like the night / Of cloudless climes and starry skies."', a: 'Lord Byron' },
+        { q: '"A thing of beauty is a joy for ever: its loveliness increases."', a: 'John Keats' },
+        { q: '"Shall I compare thee to a summer\'s day? Thou art more lovely and more temperate."', a: 'William Shakespeare' },
+        { q: '"If I had a flower for every time I thought of you, I could walk through my garden forever."', a: 'Alfred, Lord Tennyson' },
+        { q: '"I love you without knowing how, or when, or from where."', a: 'Pablo Neruda' },
+        { q: '"I carry your heart with me (I carry it in my heart)."', a: 'E. E. Cummings' },
+        { q: '"How do I love thee? Let me count the ways."', a: 'Elizabeth Barrett Browning' },
+        { q: '"Helen, thy beauty is to me like those Nicéan barks of yore."', a: 'Edgar Allan Poe' }
+      ];
+      let bpI = 0;
+      document.getElementById('beautyPoetsBox').addEventListener('click', () => {
+        bpI = (bpI + 1) % beautyPoets.length;
+        document.getElementById('poetQuote').textContent = beautyPoets[bpI].q;
+        document.getElementById('poetAuthor').textContent = beautyPoets[bpI].a;
+      });
+
+      const activities = [
+        { text: 'Put on Frank Sinatra or Nat King Cole and actually catch up for an hour', tag: 'CLASSICS' },
+        { text: 'Swap our favorite poems or quotes from the past few months', tag: 'POETRY' },
+        { text: 'Talk about everything I missed while I was away', tag: 'CATCH UP' },
+        { text: 'Watch a classic comfort movie with zero distractions', tag: 'CINEMA' },
+        { text: 'Take a quiet evening walk and reset the whole week', tag: 'FRESH AIR' }
+      ];
+      let actI = 0;
+      document.getElementById('pickActivityBtn').addEventListener('click', () => {
+        actI = (actI + 1 + Math.floor(Math.random() * (activities.length - 1))) % activities.length;
+        document.getElementById('activityText').textContent = activities[actI].text;
+        document.getElementById('activityTag').textContent = activities[actI].tag;
+      });
+
+      // 8. Minimalist Art Prints
+      const artPrints = [
+        {
+          title: 'I. February Light',
+          en: '"Even after long silences, the best people still feel like the first warm light of February."',
+          fr: '« Même après de longs silences, les plus belles âmes restent comme la première lumière de février. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-36 h-36" fill="none" stroke="#7C1D42" stroke-width="1.6"><circle cx="80" cy="70" r="34" fill="rgba(184,139,104,0.22)" stroke="none"/><path d="M80 42c12 0 22 10 22 22s-10 22-22 22-22-10-22-22c0-8 5-15 12-19"/><path d="M80 86v46M80 110c-14 0-22-8-24-16M80 118c14 0 22-8 24-16" stroke-linecap="round"/></svg>`
+        },
+        {
+          title: 'II. Unfinished Chapter',
+          en: '"The best stories don\'t stop halfway just because a few pages were quiet."',
+          fr: '« Les plus belles histoires ne s\'arrêtent pas à cause de quelques pages silencieuses. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-36 h-36" fill="none" stroke="#8E214B" stroke-width="1.6"><path d="M24 108c22-10 42 8 64 0s34-10 48 0" stroke-linecap="round"/><circle cx="80" cy="64" r="22" fill="rgba(235,206,218,0.55)"/><path d="M36 124h88" stroke-linecap="round" stroke="#B88B68"/></svg>`
+        },
+        {
+          title: 'III. Quiet Return',
+          en: '"No grand speeches—just showing up again, sincerely, and staying."',
+          fr: '« Pas de grands discours—juste revenir sincèrement et rester. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-36 h-36" fill="none" stroke="#631333" stroke-width="1.6"><rect x="40" y="28" width="80" height="104" rx="40" fill="rgba(244,230,236,0.55)"/><path d="M92 52a20 20 0 1 0 16 28 16 16 0 1 1-16-28z" fill="#8E214B" stroke="none"/></svg>`
+        }
+      ];
+      function renderArtPrint(idx) {
+        const p = artPrints[idx];
+        document.getElementById('artCanvasFrame').innerHTML = p.svg;
+        document.getElementById('artTitle').textContent = p.title;
+        document.getElementById('artPoemEn').textContent = p.en;
+        document.getElementById('artPoemFr').textContent = p.fr;
+      }
+      renderArtPrint(0);
+      document.querySelectorAll('.art-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-art'), 10);
+          document.querySelectorAll('.art-tab-btn').forEach(b => {
+            b.classList.toggle('btn-rose', b === btn);
+            b.classList.toggle('btn-pearl', b !== btn);
+          });
+          renderArtPrint(i);
+        });
+      });
+
+      // 9. Star Map & Dual 30-Language Arrays
+      const starCanvas = document.getElementById('starMapCanvas');
+      const starCtx = starCanvas.getContext('2d');
+      const specialStars = [
+        { rx: 0.2, ry: 0.35, label: 'Star of Grace', desc: 'Star of Grace: Effortless poise in everything you do.' },
+        { rx: 0.38, ry: 0.25, label: 'Star of Beauty', desc: 'Star of Beauty: The most beautiful girl in the world, effortlessly.' },
+        { rx: 0.5, ry: 0.5, label: 'Star of Malak', desc: 'Star of Malak: The brightest star in this entire constellation.' },
+        { rx: 0.66, ry: 0.3, label: 'Star of Memory', desc: 'Star of Memory: Because I\'ve known you for a long time and still value you.' },
+        { rx: 0.8, ry: 0.45, label: 'Star of Promise', desc: 'Star of Promise: Showing up properly, no more disappearing.' }
+      ];
+      const bgStars = Array.from({ length: 85 }, () => ({
+        rx: Math.random(), ry: Math.random(), r: 0.8 + Math.random() * 1.5, phase: Math.random() * Math.PI * 2
+      }));
+      function resizeStarMap() {
+        starCanvas.width = starCanvas.clientWidth;
+        starCanvas.height = starCanvas.clientHeight;
+      }
+      window.addEventListener('resize', resizeStarMap);
+      resizeStarMap();
+
+      function drawStars(t) {
+        const w = starCanvas.width, h = starCanvas.height;
+        starCtx.clearRect(0, 0, w, h);
+        bgStars.forEach(s => {
+          const alpha = 0.3 + 0.5 * Math.sin(t * 0.002 + s.phase);
+          starCtx.beginPath();
+          starCtx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+          starCtx.fillStyle = `rgba(247, 232, 238, ${alpha})`;
+          starCtx.fill();
+        });
+        starCtx.beginPath();
+        starCtx.strokeStyle = 'rgba(230, 199, 168, 0.35)';
+        starCtx.lineWidth = 1.2;
+        specialStars.forEach((st, idx) => {
+          const x = st.rx * w, y = st.ry * h;
+          if (idx === 0) starCtx.moveTo(x, y);
+          else starCtx.lineTo(x, y);
+        });
+        starCtx.stroke();
+        specialStars.forEach(st => {
+          const x = st.rx * w, y = st.ry * h;
+          const glow = starCtx.createRadialGradient(x, y, 1, x, y, 18);
+          glow.addColorStop(0, 'rgba(230, 199, 168, 0.95)');
+          glow.addColorStop(1, 'rgba(230, 199, 168, 0)');
+          starCtx.fillStyle = glow;
+          starCtx.beginPath();
+          starCtx.arc(x, y, 18, 0, Math.PI * 2);
+          starCtx.fill();
+          starCtx.beginPath();
+          starCtx.arc(x, y, 4.5, 0, Math.PI * 2);
+          starCtx.fillStyle = '#FFFFFF';
+          starCtx.fill();
+          starCtx.fillStyle = '#F3E2D4';
+          starCtx.font = '600 11px Plus Jakarta Sans, sans-serif';
+          starCtx.textAlign = 'center';
+          starCtx.fillText(st.label, x, y + 22);
+        });
+        requestAnimationFrame(drawStars);
+      }
+      requestAnimationFrame(drawStars);
+
+      starCanvas.addEventListener('click', (e) => {
+        const rect = starCanvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        for (const st of specialStars) {
+          const sx = st.rx * starCanvas.width;
+          const sy = st.ry * starCanvas.height;
+          if (Math.hypot(cx - sx, cy - sy) < 32) {
+            document.getElementById('starTraitBox').textContent = st.desc;
+            break;
+          }
+        }
+      });
+
+      const sorry30 = [
+        ['English', 'I am sorry'],
+        ['العربية', 'أنا آسف'],
+        ['Français', 'Je suis désolé'],
+        ['Español', 'Lo siento'],
+        ['Italiano', 'Mi dispiace'],
+        ['Deutsch', 'Es tut mir leid'],
+        ['Português', 'Sinto muito'],
+        ['Türkçe', 'Özür dilerim'],
+        ['日本語 (Japanese)', 'ごめんなさい'],
+        ['한국어 (Korean)', '미안해요'],
+        ['中文 (Chinese)', '对不起'],
+        ['हिन्दी (Hindi)', 'मुझे माफ़ कर दो'],
+        ['اردو (Urdu)', 'مجھے معاف کر دو'],
+        ['فارسی (Persian)', 'متأسفم'],
+        ['Русский', 'Извини меня'],
+        ['Ελληνικά', 'Συγγνώμη'],
+        ['Nederlands', 'Het spijt me'],
+        ['Svenska', 'Jag är ledsen'],
+        ['Norsk', 'Jeg er lei meg'],
+        ['Suomi', 'Olen pahoillani'],
+        ['Polski', 'Przepraszam'],
+        ['Bahasa Indonesia', 'Maafkan aku'],
+        ['Bahasa Melayu', 'Saya minta maaf'],
+        ['Kiswahili', 'Samahani'],
+        ['ภาษาไทย (Thai)', 'ขอโทษนะ'],
+        ['Tiếng Việt', 'Tôi xin lỗi'],
+        ['Latina', 'Me paenitet'],
+        ['Gaeilge', 'Tá brón orm'],
+        ['Română', 'Îmi pare rău'],
+        ['Dansk', 'Undskyld']
+      ];
+
+      const beautiful30 = [
+        ['English', 'You are the most beautiful girl in the world'],
+        ['العربية', 'أنتِ أجمل بنت في الدنيا'],
+        ['Français', 'Tu es la plus belle fille du monde'],
+        ['Español', 'Eres la chica más hermosa del mundo'],
+        ['Italiano', 'Sei la ragazza più bella del mondo'],
+        ['Deutsch', 'Du bist das schönste Mädchen der Welt'],
+        ['Português', 'Você é a garota mais linda do mundo'],
+        ['Türkçe', 'Dünyanın en güzel kızısın'],
+        ['日本語 (Japanese)', 'あなたは世界で一番美しい女の子です'],
+        ['한국어 (Korean)', '당신은 세상에서 가장 아름다운 소녀입니다'],
+        ['中文 (Chinese)', '你是世界上最美丽的女孩'],
+        ['हिन्दी (Hindi)', 'तुम दुनिया की सबसे खूबसूरत लड़की हो'],
+        ['اردو (Urdu)', 'تم دنیا کی سب سے خوبصورت لڑکی ہو'],
+        ['فارسی (Persian)', 'تو زیباترین دختر دنیا هستی'],
+        ['Русский', 'Ты самая красивая девушка в мире'],
+        ['Ελληνικά', 'Είσαι το πιο όμορφο κορίτσι στον κόσμο'],
+        ['Nederlands', 'Jij bent het mooiste meisje ter wereld'],
+        ['Svenska', 'Du är världens vackraste tjej'],
+        ['Norsk', 'Du er verdens vakreste jente'],
+        ['Suomi', 'Olet maailman kaunein tyttö'],
+        ['Polski', 'Jesteś najpiękniejszą dziewczyną na świecie'],
+        ['Bahasa Indonesia', 'Kamu adalah gadis tercantik di dunia'],
+        ['Bahasa Melayu', 'Awak adalah gadis paling cantik di dunia'],
+        ['Kiswahili', 'Wewe ni msichana mrembo zaidi duniani'],
+        ['ภาษาไทย (Thai)', 'คุณคือผู้หญิงที่สวยที่สุดในโลก'],
+        ['Tiếng Việt', 'Em là cô gái xinh đẹp nhất thế giới'],
+        ['Latina', 'Tu es pulcherrima puella in mundo'],
+        ['Gaeilge', 'Is tusa an cailín is áille ar domhan'],
+        ['Română', 'Ești cea mai frumoasă fată din lume'],
+        ['Dansk', 'Du er verdens smukkeste pige']
+      ];
+
+      let activeLangMode = 'sorry';
+      const langGrid = document.getElementById('thirtyLangGrid');
+      const langHeading = document.getElementById('langSectionHeading');
+      const tabSorryBtn = document.getElementById('tabSorryBtn');
+      const tabBeautifulBtn = document.getElementById('tabBeautifulBtn');
+
+      function renderLanguages(filter = '') {
+        const source = activeLangMode === 'sorry' ? sorry30 : beautiful30;
+        langHeading.textContent = activeLangMode === 'sorry'
+          ? '"I Am Sorry" in 30 Languages'
+          : '"You Are the Most Beautiful Girl in the World" in 30 Languages';
+        langGrid.innerHTML = '';
+        source
+          .filter(([l, t]) => l.toLowerCase().includes(filter) || t.toLowerCase().includes(filter))
+          .forEach(([lang, text], i) => {
+            const div = document.createElement('div');
+            div.className = 'os-card p-3.5 text-start';
+            div.innerHTML = `<div class="text-[11px] font-bold text-[#9A6E50] mb-1">${i + 1}. ${lang}</div><div class="text-xs font-semibold text-[#1E1218]">${text}</div>`;
+            langGrid.appendChild(div);
+          });
+      }
+      renderLanguages();
+
+      tabSorryBtn.addEventListener('click', () => {
+        activeLangMode = 'sorry';
+        tabSorryBtn.classList.add('active');
+        tabSorryBtn.classList.remove('bg-white', 'text-[#631333]');
+        tabBeautifulBtn.classList.remove('active');
+        tabBeautifulBtn.classList.add('bg-white', 'text-[#631333]');
+        renderLanguages(document.getElementById('langSearchInput').value.trim().toLowerCase());
+      });
+
+      tabBeautifulBtn.addEventListener('click', () => {
+        activeLangMode = 'beautiful';
+        tabBeautifulBtn.classList.add('active');
+        tabBeautifulBtn.classList.remove('bg-white', 'text-[#631333]');
+        tabSorryBtn.classList.remove('active');
+        tabSorryBtn.classList.add('bg-white', 'text-[#631333]');
+        renderLanguages(document.getElementById('langSearchInput').value.trim().toLowerCase());
+      });
+
+      document.getElementById('langSearchInput').addEventListener('input', (e) => {
+        renderLanguages(e.target.value.trim().toLowerCase());
+      });
+
+      // 10. Envelopes, Forbidden Button, Mini-Games
+      const envelopeMessages = [
+        'I disappeared too often, and I\'m genuinely sorry. It was never because you stopped mattering.',
+        'I\'ve known you for a long time, Malak, and I still really enjoy your presence.',
+        'You\'re effortlessly the most beautiful girl in the room without even trying.',
+        'I don\'t want our story to end here—not even close.'
+      ];
+      let envIdx = -1;
+      document.getElementById('openEnvelopeBtn').addEventListener('click', () => {
+        envIdx = (envIdx + 1) % envelopeMessages.length;
+        document.getElementById('envelopePaper').textContent = `"${envelopeMessages[envIdx]}"`;
+      });
+
+      document.getElementById('forbiddenBtn').addEventListener('click', () => {
+        document.getElementById('forbiddenMsg').classList.remove('hidden');
+      });
+
+      const gifts = [
+        'A genuine promise to stop disappearing and actually show up.',
+        'A quiet playlist of classic American songs saved just for you.',
+        'An early birthday wish for February 6—may your year be as lovely as you are.'
+      ];
+      document.querySelectorAll('.gift-box-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-gift'), 10);
+          document.getElementById('giftMessageBox').textContent = gifts[i];
+        });
+      });
+
+      document.querySelectorAll('.beauty-guess-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const choice = btn.getAttribute('data-beauty-choice');
+          const res = document.getElementById('beautyGuessResult');
+          if (choice === 'malak') {
+            res.textContent = '100% Correct: Malak wins unanimously.';
+            if (window.confetti) confetti({ particleCount: 45, spread: 50, origin: { y: 0.7 } });
+          } else {
+            res.textContent = 'Not even close—try again.';
+          }
+        });
+      });
+
+      const hCanvas = document.getElementById('heartsGameCanvas');
+      const hCtx = hCanvas.getContext('2d');
+      let gameStars = [];
+      let heartScore = 0;
+      let gameActive = false;
+      let gameRaf = null;
+
+      function resizeHeartCanvas() {
+        hCanvas.width = hCanvas.clientWidth;
+        hCanvas.height = hCanvas.clientHeight;
+      }
+      window.addEventListener('resize', resizeHeartCanvas);
+      resizeHeartCanvas();
+
+      function drawStarShape(ctx, x, y, r, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          ctx.lineTo(0, -r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.rotate(Math.PI / 2);
+        }
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function spawnStar() {
+        gameStars.push({
+          x: 24 + Math.random() * Math.max(40, hCanvas.width - 48),
+          y: hCanvas.height + 20,
+          vy: 1.2 + Math.random() * 1.5,
+          size: 14 + Math.random() * 10,
+          color: Math.random() > 0.5 ? '#8E214B' : '#B88B68'
+        });
+      }
+
+      function loopStarsGame() {
+        if (!gameActive) return;
+        hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
+        if (Math.random() < 0.05 && gameStars.length < 10) spawnStar();
+        gameStars = gameStars.filter(h => h.y > -30);
+        gameStars.forEach(h => {
+          h.y -= h.vy;
+          drawStarShape(hCtx, h.x, h.y, h.size, h.color);
+        });
+        gameRaf = requestAnimationFrame(loopStarsGame);
+      }
+
+      document.getElementById('startHeartsGameBtn').addEventListener('click', () => {
+        cancelAnimationFrame(gameRaf);
+        heartScore = 0;
+        document.getElementById('heartScore').textContent = '0';
+        gameStars = [];
+        gameActive = true;
+        spawnStar();
+        spawnStar();
+        loopStarsGame();
+      });
+
+      hCanvas.addEventListener('click', (e) => {
+        if (!gameActive) return;
+        const rect = hCanvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        for (let i = gameStars.length - 1; i >= 0; i--) {
+          const h = gameStars[i];
+          if (Math.hypot(cx - h.x, cy - h.y) < h.size + 12) {
+            gameStars.splice(i, 1);
+            heartScore++;
+            document.getElementById('heartScore').textContent = heartScore;
+            if (rhSynth && window.Tone) rhSynth.triggerAttackRelease('C6', '16n');
+            break;
+          }
+        }
+      });
+
+      // 11. Secrets & Final Surprise
+      let nameClicks = 0;
+      document.getElementById('secretNameBtn').addEventListener('click', () => {
+        nameClicks++;
+        if (nameClicks >= 7) {
+          nameClicks = 0;
+          document.getElementById('secret7Modal').classList.remove('hidden');
+        }
+      });
+      document.getElementById('closeSecret7Btn').addEventListener('click', () => {
+        document.getElementById('secret7Modal').classList.add('hidden');
+      });
+
+      let idleTimer = null;
+      function resetIdleTimer() {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          document.getElementById('idleRoseModal').classList.remove('hidden');
+        }, 30000);
+      }
+      ['mousemove', 'keydown', 'click', 'touchstart'].forEach(ev => {
+        document.addEventListener(ev, resetIdleTimer, { passive: true });
+      });
+      resetIdleTimer();
+      document.getElementById('closeIdleRoseBtn').addEventListener('click', () => {
+        document.getElementById('idleRoseModal').classList.add('hidden');
+        resetIdleTimer();
+      });
+
+      const finalArabicMsg = `ضحكتِك فضيحة للنُبل… فضيحة للملائكة في الطُهر
+فيها ذكاء العاصي، ورهبة الطاهر لما يشوف النور
+عيونِك فيها وطن بيتكسف من زحام النور
+وجمالك مش حُسن… ده استدراك على فكرة الجمهور
+
+بدأت أكتب من سنين و شوية
+قبل ما وصفك يبقى موضة
+كنت بكتب من غير عنوان
+و من غير وعد ولا عِهد ولا نومه
+
+قفلت باب الأوضة يومها
+عشان أسمع قلبي بوضوح
+لقيته بينادي عليكي
+زي طفل بيعيط من الشوق و الجروح
+
+حاولت أبروز صورتي ف عينيّا
+بس كانت ناقصاكي
+و بعد سنين كتير، لقيت
+كل حاجة حلوة فيّ فيها حتة من ملامحك يا ملاكي
+
+دلوقتي أنا مش محبوس
+أنا ساكن في برواز غيبتك
+بس الغريبة إن كل مرة أشوفك ف خيالي
+البرواز بيبتسم ف وش صورتك
+
+الإنسان لما يحب بصدق
+بيبقى طفل ف حضن الأمان
+بيخاف يفارق، بيخاف يجرّح
+بس يهون عليه العالم علشان
+
+زمن الكدب رواية عظيمة
+بس صدقك سطر واحد كفاني
+زمن الحب فيلم ف سيما
+بس عيونِك هي الشاشة اللي سحراني
+
+أنا ممكن أثبتلك حبي
+لا بآية ولا ببرهان
+كفاية إنك تبصي ف عيني
+هتعرفي إن الحب دا إيمان
+
+بحاول علشانِك… والمحاولة فعلٌ ناقص الدلالة
+لأن الوصول ليكي دايمًا سابق اللغة والحالة
+بتغيّر، بس التغيّر عندي مش انقلاب شكلي
+ده إعادة ترتيب الخسارة جوّه المعادلة
+
+بضعف بحنانك… والضعف هنا موقف فلسفي
+زي صلابة تصرخ وتلين قدام سرّ إنساني
+وأغرز في أرضه اسمي… يمكن الجذر يفهم قصدي
+إن الحلم لو ما تعبش… يبقى مجرّد وهَمٍ بدون معاني
+
+الوصول للمستحيل صعب… بس الصعب دا اختصاصي
+أنا ما صدّقتش السهل، ولا راهنت يومًا على القاضي
+بنيتي الهوس في عقلي… زي مقاول ف خرابة
+بس المشروع روح، والمدة عمر، والتكلفة هنا ماضي`;
+
+      let poemTimer = null;
+      document.getElementById('lastSurpriseBtn').addEventListener('click', () => {
+        const modal = document.getElementById('lastSurpriseModal');
+        const container = document.getElementById('gradualPoemContainer');
+        modal.classList.remove('hidden');
+        container.innerHTML = '';
+        if (!isPlaying) startMusic();
+
+        const lines = finalArabicMsg.split('\n');
+        const spans = [];
+        lines.forEach(line => {
+          const lineDiv = document.createElement('div');
+          lineDiv.className = 'mb-1.5 min-h-[12px]';
+          if (line.trim()) {
+            line.split(' ').forEach(word => {
+              const wSpan = document.createElement('span');
+              wSpan.className = 'poem-word';
+              wSpan.textContent = word;
+              lineDiv.appendChild(wSpan);
+              spans.push(wSpan);
+            });
+          }
+          container.appendChild(lineDiv);
+        });
+
+        clearInterval(poemTimer);
+        let idx = 0;
+        poemTimer = setInterval(() => {
+          if (idx >= spans.length) {
+            clearInterval(poemTimer);
+            return;
+          }
+          spans[idx].classList.add('visible');
+          idx++;
+        }, 120);
+      });
+
+      document.getElementById('closeLastSurpriseBtn').addEventListener('click', () => {
+        clearInterval(poemTimer);
+        document.getElementById('lastSurpriseModal').classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
